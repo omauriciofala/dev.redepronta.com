@@ -32,6 +32,7 @@ class IntegrationApiTest extends TestCase
 
         $this->user = User::factory()->create([
             'account_id' => $this->account->id,
+            'is_super_admin' => true,
         ]);
 
         $state = State::create([

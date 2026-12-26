@@ -15,6 +15,7 @@
       <template #actions>
         <!-- Botão de Ação Primária Institucional (Laranja #FC6714) -->
         <button
+          v-if="hasPermission('people.create')"
           @click="openCreateModal"
           class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#FC6714] hover:bg-[#E0530A] active:bg-[#C94605] text-white text-sm font-semibold shadow-sm transition active:scale-98 cursor-pointer focus:ring-2 focus:ring-[#FC6714] focus:ring-offset-2 focus:outline-none"
         >
@@ -23,7 +24,7 @@
         </button>
 
         <!-- Menu de Cadastros Base / Tabelas de Apoio (Três Pontos Verticais ⋮) -->
-        <div class="relative" ref="headerMenuContainerRef">
+        <div v-if="canManageAux" class="relative" ref="headerMenuContainerRef">
           <button
             type="button"
             @click.stop="isHeaderMenuOpen = !isHeaderMenuOpen"
@@ -61,6 +62,7 @@
               </div>
               <div class="py-1">
                 <button
+                  v-if="hasPermission('basics.geo')"
                   type="button"
                   @click="openAuxModal('states')"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -70,6 +72,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('basics.geo')"
                   type="button"
                   @click="openAuxModal('cities')"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -79,6 +82,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('basics.geo')"
                   type="button"
                   @click="openAuxModal('neighborhoods')"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -88,6 +92,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('basics.groups')"
                   type="button"
                   @click="openAuxModal('groups')"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -97,6 +102,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('basics.cnae')"
                   type="button"
                   @click="openAuxModal('cnaes')"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -724,6 +730,7 @@
                     >
                       <div class="py-1">
                         <button
+                          v-if="hasPermission('people.edit')"
                           type="button"
                           @click="handleActionEdit(person)"
                           class="w-full text-left px-3.5 py-2 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -733,6 +740,7 @@
                         </button>
 
                         <button
+                          v-if="hasPermission('people.edit')"
                           type="button"
                           @click="handleActionToggleStatus(person)"
                           class="w-full text-left px-3.5 py-2 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
@@ -755,6 +763,7 @@
 
                       <div class="py-1 border-t border-slate-100 dark:border-slate-800">
                         <button
+                          v-if="hasPermission('people.delete')"
                           type="button"
                           @click="handleActionDelete(person)"
                           class="w-full text-left px-3.5 py-2 flex items-center gap-2.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition cursor-pointer font-medium"
@@ -941,6 +950,10 @@ import CityCrudModal from '../components/people/auxiliary/CityCrudModal.vue';
 import NeighborhoodCrudModal from '../components/people/auxiliary/NeighborhoodCrudModal.vue';
 import PersonGroupCrudModal from '../components/people/auxiliary/PersonGroupCrudModal.vue';
 import CnaeCrudModal from '../components/people/auxiliary/CnaeCrudModal.vue';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
+const canManageAux = computed(() => ['basics.geo', 'basics.groups', 'basics.cnae'].some(hasPermission));
 
 const people = ref<any[]>([]);
 const loading = ref(false);

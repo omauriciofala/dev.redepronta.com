@@ -2,13 +2,22 @@
 
 namespace App\Http\Requests\Stock;
 
+use App\Http\Middleware\RequirePermission;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreStockMovementRequest extends FormRequest
 {
+    /** Transferência tem permissão própria; as demais operações são movimentações. */
     public function authorize(): bool
     {
-        return true;
+        $isTransfer = strtoupper((string) $this->input('movement_type', 'TRANSFER')) === 'TRANSFER';
+
+        return $this->user()->hasPermission($isTransfer ? 'supplies.transfers.create' : 'supplies.movements.create');
+    }
+
+    protected function failedAuthorization(): void
+    {
+        abort(403, RequirePermission::DENIED_MESSAGE);
     }
 
     public function rules(): array

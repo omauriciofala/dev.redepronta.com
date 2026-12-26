@@ -137,10 +137,10 @@
                 @change="setMovementType(($event.target as HTMLSelectElement).value as MovementType)"
                 class="w-full h-11 pl-3.5 pr-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm font-semibold focus:ring-2 focus:ring-[#FC6714]/40 focus:border-[#FC6714] outline-hidden cursor-pointer transition appearance-none"
               >
-                <option value="ENTRY">Entrada de Estoque</option>
-                <option value="EXIT">Saída de Estoque</option>
-                <option value="RETURN">Devolução de Estoque</option>
-                <option value="TRANSFER">Transferência de Estoque</option>
+                <option v-if="hasPermission('supplies.movements.create')" value="ENTRY">Entrada de Estoque</option>
+                <option v-if="hasPermission('supplies.movements.create')" value="EXIT">Saída de Estoque</option>
+                <option v-if="hasPermission('supplies.movements.create')" value="RETURN">Devolução de Estoque</option>
+                <option v-if="hasPermission('supplies.transfers.create')" value="TRANSFER">Transferência de Estoque</option>
               </select>
               <div class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 dark:text-slate-500">
                 <ChevronDown class="w-4 h-4" />
@@ -909,6 +909,9 @@ import BaseModal from '@/components/common/BaseModal.vue';
 import PersonSearchSelect from '@/components/common/PersonSearchSelect.vue';
 import MaterialSearchSelect from '@/components/common/MaterialSearchSelect.vue';
 import DateInput from '@/components/common/DateInput.vue';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
 
 type MovementType = 'ENTRY' | 'EXIT' | 'RETURN' | 'TRANSFER';
 type ModalTab = 'data' | 'materials' | 'serials' | 'attachments';
@@ -1446,7 +1449,9 @@ watch(
     if (val) {
       errorMessage.value = '';
       currentTab.value = 'data';
-      const initialType = props.initialType || 'TRANSFER';
+      const requestedType = props.initialType || 'TRANSFER';
+      const requestedSlug = requestedType === 'TRANSFER' ? 'supplies.transfers.create' : 'supplies.movements.create';
+      const initialType = hasPermission(requestedSlug) ? requestedType : (requestedType === 'TRANSFER' ? 'ENTRY' : 'TRANSFER');
 
       const defaultSource = props.initialDepot?.id
         ? String(props.initialDepot.id)

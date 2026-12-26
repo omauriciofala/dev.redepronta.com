@@ -35,30 +35,37 @@ Route::prefix('v1')->middleware('auth')->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
 
     // APIs e Integrações (CNPJá, ViaCEP, Catálogo de Serviços)
-    Route::get('integrations/list', [IntegrationController::class, 'list']);
-    Route::get('integrations/cnpj/{tax_id}', [IntegrationController::class, 'cnpj']);
+    Route::get('integrations/list', [IntegrationController::class, 'list'])->middleware('permission:integrations.view');
+    Route::get('integrations/cnpj/{tax_id}', [IntegrationController::class, 'cnpj'])->middleware('permission:integrations.execute');
 
-    // Geografia e Referências Canônicas
+    // Geografia e Referências Canônicas (leitura livre: alimenta os seletores dos formulários)
     Route::get('states', [GeoController::class, 'states']);
-    Route::post('states', [GeoController::class, 'storeState']);
-    Route::put('states/{state}', [GeoController::class, 'updateState']);
-    Route::delete('states/{state}', [GeoController::class, 'destroyState']);
+    Route::post('states', [GeoController::class, 'storeState'])->middleware('permission:basics.geo');
+    Route::put('states/{state}', [GeoController::class, 'updateState'])->middleware('permission:basics.geo');
+    Route::delete('states/{state}', [GeoController::class, 'destroyState'])->middleware('permission:basics.geo');
 
     Route::get('cities', [GeoController::class, 'cities']);
-    Route::post('cities', [GeoController::class, 'storeCity']);
-    Route::put('cities/{city}', [GeoController::class, 'updateCity']);
-    Route::delete('cities/{city}', [GeoController::class, 'destroyCity']);
+    Route::post('cities', [GeoController::class, 'storeCity'])->middleware('permission:basics.geo');
+    Route::put('cities/{city}', [GeoController::class, 'updateCity'])->middleware('permission:basics.geo');
+    Route::delete('cities/{city}', [GeoController::class, 'destroyCity'])->middleware('permission:basics.geo');
     Route::get('genders', [GeoController::class, 'genders']);
-    Route::get('cep/{postal_code}', [GeoController::class, 'cep']);
+    Route::get('cep/{postal_code}', [GeoController::class, 'cep'])->middleware('permission:integrations.execute');
 
     // Cadastros Básicos
-    Route::apiResource('person-groups', PersonGroupController::class);
-    Route::apiResource('cnaes', CnaeController::class);
-    Route::apiResource('neighborhoods', NeighborhoodController::class);
+    Route::apiResource('person-groups', PersonGroupController::class)
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:basics.groups');
+    Route::apiResource('cnaes', CnaeController::class)
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:basics.cnae');
+    Route::apiResource('neighborhoods', NeighborhoodController::class)
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:basics.geo');
 
     // Pessoas
-    Route::apiResource('people', PersonController::class);
-    Route::patch('people/{person}/toggle-status', [PersonController::class, 'toggleStatus']);
+    Route::apiResource('people', PersonController::class)
+        ->middlewareFor(['index', 'show'], 'permission:people.view')
+        ->middlewareFor('store', 'permission:people.create')
+        ->middlewareFor('update', 'permission:people.edit')
+        ->middlewareFor('destroy', 'permission:people.delete');
+    Route::patch('people/{person}/toggle-status', [PersonController::class, 'toggleStatus'])->middleware('permission:people.edit');
 
     // Gestão de Usuários, Papéis de Usuários e Permissões
     Route::middleware('can:admin')->group(function () {
@@ -69,36 +76,52 @@ Route::prefix('v1')->middleware('auth')->group(function () {
     });
 
     // Suprimentos, Depósitos Físicos & Clusters Regionais (Sprint 2 - WMS)
-    Route::apiResource('clusters', ClusterController::class);
-    Route::apiResource('depot-types', DepotTypeController::class);
-    Route::apiResource('depots', DepotController::class);
-    Route::apiResource('units', UnitController::class);
-    Route::apiResource('material-categories', MaterialCategoryController::class);
-    Route::apiResource('material-owners', MaterialOwnerController::class);
-    Route::get('material-owners/{materialOwner}/materials/template', [OwnerMaterialController::class, 'template']);
-    Route::post('material-owners/{materialOwner}/materials/preview', [OwnerMaterialController::class, 'preview']);
-    Route::post('material-owners/{materialOwner}/materials/import', [OwnerMaterialController::class, 'import']);
+    Route::apiResource('clusters', ClusterController::class)
+        ->middlewareFor(['index', 'show'], 'permission:supplies.view')
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:supplies.clusters.manage');
+    Route::apiResource('depot-types', DepotTypeController::class)
+        ->middlewareFor(['index', 'show'], 'permission:supplies.view')
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:supplies.depots.manage');
+    Route::apiResource('depots', DepotController::class)
+        ->middlewareFor(['index', 'show'], 'permission:supplies.view')
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:supplies.depots.manage');
+    Route::apiResource('units', UnitController::class)
+        ->middlewareFor(['index', 'show'], 'permission:supplies.view')
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:supplies.materials.manage');
+    Route::apiResource('material-categories', MaterialCategoryController::class)
+        ->middlewareFor(['index', 'show'], 'permission:supplies.view')
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:supplies.materials.manage');
+    Route::apiResource('material-owners', MaterialOwnerController::class)
+        ->middlewareFor(['index', 'show'], 'permission:supplies.view')
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:supplies.owners.manage');
+    Route::get('material-owners/{materialOwner}/materials/template', [OwnerMaterialController::class, 'template'])->middleware('permission:supplies.view');
+    Route::post('material-owners/{materialOwner}/materials/preview', [OwnerMaterialController::class, 'preview'])->middleware('permission:supplies.owners.manage');
+    Route::post('material-owners/{materialOwner}/materials/import', [OwnerMaterialController::class, 'import'])->middleware('permission:supplies.owners.manage');
     Route::apiResource('material-owners.materials', OwnerMaterialController::class)->parameters([
         'material-owners' => 'materialOwner',
         'materials' => 'ownerMaterial',
-    ]);
-    Route::get('materials/units', [MaterialController::class, 'units']);
-    Route::get('materials/import-template', [MaterialController::class, 'downloadTemplate']);
-    Route::post('materials/import', [MaterialController::class, 'import']);
-    Route::apiResource('materials', MaterialController::class);
+    ])
+        ->middlewareFor(['index', 'show'], 'permission:supplies.view')
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:supplies.owners.manage');
+    Route::get('materials/units', [MaterialController::class, 'units'])->middleware('permission:supplies.view');
+    Route::get('materials/import-template', [MaterialController::class, 'downloadTemplate'])->middleware('permission:supplies.view');
+    Route::post('materials/import', [MaterialController::class, 'import'])->middleware('permission:supplies.materials.manage');
+    Route::apiResource('materials', MaterialController::class)
+        ->middlewareFor(['index', 'show'], 'permission:supplies.view')
+        ->middlewareFor(['store', 'update', 'destroy'], 'permission:supplies.materials.manage');
 
     // Operações e Posição Regional de Estoque
     Route::prefix('stock')->group(function () {
-        Route::get('regional-position', [StockController::class, 'regionalPosition']);
-        Route::get('balances', [StockController::class, 'balances']);
-        Route::get('serials', [StockController::class, 'serials']);
-        Route::post('movement', [StockController::class, 'movement']);
-        Route::post('transfer', [StockController::class, 'transfer']);
-        Route::post('entry', [StockController::class, 'entry']);
-        Route::post('attachments', [StockController::class, 'uploadAttachment']);
-        Route::get('movements', [StockController::class, 'movements']);
-        Route::get('documents', [StockController::class, 'documents']);
-        Route::get('documents/{protocol}', [StockController::class, 'documentDetail']);
+        Route::get('regional-position', [StockController::class, 'regionalPosition'])->middleware('permission:supplies.view');
+        Route::get('balances', [StockController::class, 'balances'])->middleware('permission:supplies.view');
+        Route::get('serials', [StockController::class, 'serials'])->middleware('permission:supplies.view');
+        Route::post('movement', [StockController::class, 'movement'])->middleware('permission:supplies.movements.create,supplies.transfers.create');
+        Route::post('transfer', [StockController::class, 'transfer'])->middleware('permission:supplies.transfers.create');
+        Route::post('entry', [StockController::class, 'entry'])->middleware('permission:supplies.movements.create');
+        Route::post('attachments', [StockController::class, 'uploadAttachment'])->middleware('permission:supplies.movements.create,supplies.transfers.create');
+        Route::get('movements', [StockController::class, 'movements'])->middleware('permission:supplies.view');
+        Route::get('documents', [StockController::class, 'documents'])->middleware('permission:supplies.view');
+        Route::get('documents/{protocol}', [StockController::class, 'documentDetail'])->middleware('permission:supplies.view');
     });
 
     // Funil Operacional (Tarefas -> Chamados -> Acionamentos)
@@ -123,10 +146,10 @@ Route::prefix('v1')->middleware('auth')->group(function () {
     });
 
     // Change-log Vivo
-    Route::get('changelog', [ChangelogController::class, 'index']);
+    Route::get('changelog', [ChangelogController::class, 'index'])->middleware('permission:changelog.view');
 
     // Documentação da API (OpenAPI 3.1)
-    Route::get('docs/openapi.json', [OpenApiController::class, 'spec']);
+    Route::get('docs/openapi.json', [OpenApiController::class, 'spec'])->middleware('permission:developer.access');
 
     // Configurações do Sistema (Meu Perfil & Negócio / Tenant)
     Route::prefix('settings')->group(function () {

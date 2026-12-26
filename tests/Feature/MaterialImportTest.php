@@ -32,6 +32,7 @@ class MaterialImportTest extends TestCase
         $this->user = User::factory()->create([
             'name' => 'Operador WMS',
             'email' => 'wms@import-test.com',
+            'is_super_admin' => true,
         ]);
 
         $this->user->update(['account_id' => $this->account->id]);

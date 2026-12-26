@@ -15,6 +15,7 @@
       <template #actions>
         <!-- Botão Primário Laranja (#FC6714) -->
         <button
+          v-if="canMove"
           type="button"
           @click="openMovementModal()"
           class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#FC6714] hover:bg-[#E0530A] active:bg-[#C94605] text-white text-sm font-semibold shadow-sm transition active:scale-98 cursor-pointer focus:ring-2 focus:ring-[#FC6714] focus:ring-offset-2 focus:outline-none"
@@ -24,7 +25,7 @@
         </button>
 
         <!-- Menu de Cadastros Base / Tabelas de Apoio (Três Pontos Verticais ⋮) -->
-        <div class="relative" ref="headerMenuContainerRef">
+        <div v-if="canManageAux" class="relative" ref="headerMenuContainerRef">
           <button
             type="button"
             @click.stop="isHeaderMenuOpen = !isHeaderMenuOpen"
@@ -61,6 +62,7 @@
               </div>
               <div class="py-1">
                 <button
+                  v-if="hasPermission('supplies.clusters.manage')"
                   type="button"
                   @click="openClusterCrudModal"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -70,6 +72,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('supplies.depots.manage')"
                   type="button"
                   @click="openDepotTypeCrudModal"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -79,6 +82,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('supplies.depots.manage')"
                   type="button"
                   @click="openDepotCrudModal"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -88,6 +92,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('supplies.materials.manage')"
                   type="button"
                   @click="openMaterialCategoryCrudModal"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -97,6 +102,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('supplies.materials.manage')"
                   type="button"
                   @click="openUnitCrudModal"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -106,6 +112,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('supplies.owners.manage')"
                   type="button"
                   @click="openMaterialOwnerCrudModal"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -115,6 +122,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('supplies.materials.manage')"
                   type="button"
                   @click="openCreateMaterialModal"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -124,6 +132,7 @@
                 </button>
 
                 <button
+                  v-if="hasPermission('supplies.materials.manage')"
                   type="button"
                   @click="openMaterialImportModal"
                   class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -492,6 +501,7 @@
                       >
                         <div class="py-1">
                           <button
+                            v-if="hasPermission('supplies.materials.manage')"
                             type="button"
                             @click="handleEditMaterial(m)"
                             class="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-[#FC6714]/15 hover:text-[#FC6714] dark:hover:text-orange-300 transition cursor-pointer"
@@ -719,6 +729,7 @@
                 <!-- Ações -->
                 <td class="py-4 px-5 text-right">
                   <button
+                    v-if="hasPermission('supplies.transfers.create')"
                     type="button"
                     @click="openTransferFromSerial(s)"
                     class="h-8 px-2.5 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-orange-50 hover:text-[#FC6714] hover:border-[#FC6714] transition cursor-pointer inline-flex items-center gap-1"
@@ -1529,6 +1540,11 @@ import MaterialOwnerCrudModal from '@/components/supplies/auxiliary/MaterialOwne
 import DepotModal from '@/components/supplies/DepotModal.vue';
 import DepotCrudModal from '@/components/supplies/auxiliary/DepotCrudModal.vue';
 import SuppliesModuleDrawer from '@/components/supplies/SuppliesModuleDrawer.vue';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
+const canManageAux = computed(() => ['supplies.clusters.manage', 'supplies.depots.manage', 'supplies.materials.manage', 'supplies.owners.manage'].some(hasPermission));
+const canMove = computed(() => hasPermission('supplies.movements.create') || hasPermission('supplies.transfers.create'));
 
 // ─── INTERFACES DE DOMÍNIO ───────────────────────────────────────────────────
 interface Cluster {

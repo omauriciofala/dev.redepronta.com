@@ -38,6 +38,7 @@ class OwnerMaterialCatalogTest extends TestCase
         $this->user = User::factory()->create([
             'name' => 'Gestor WMS',
             'email' => 'gestor@telecom-ops.com',
+            'is_super_admin' => true,
         ]);
 
         $this->user->update(['account_id' => $this->account->id]);

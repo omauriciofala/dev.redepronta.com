@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Person;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\AccessControlSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
@@ -24,14 +25,13 @@ class AdminAuthorizationTest extends TestCase
         parent::setUp();
 
         $this->account = Account::create(['name' => 'Matriz', 'subdomain' => 'matriz', 'status' => 'active']);
+        $this->seed(AccessControlSeeder::class);
         $this->superAdmin = $this->usuario(['email' => 'super@example.com', 'is_super_admin' => true]);
     }
 
     private function usuario(array $dados = [], ?string $papel = null): User
     {
-        $role = $papel ? Role::create([
-            'account_id' => $this->account->id, 'name' => $papel, 'slug' => $papel,
-        ]) : null;
+        $role = $papel ? Role::where('account_id', $this->account->id)->where('slug', $papel)->firstOrFail() : null;
 
         return User::factory()->create($dados + [
             'account_id' => $this->account->id,

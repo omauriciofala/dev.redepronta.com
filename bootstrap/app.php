@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // A API responde 401; só páginas web são redirecionadas ao login
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/login');
 
+        $middleware->alias(['permission' => \App\Http\Middleware\RequirePermission::class]);
+
         $middleware->api(prepend: [
             \Illuminate\Cookie\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,

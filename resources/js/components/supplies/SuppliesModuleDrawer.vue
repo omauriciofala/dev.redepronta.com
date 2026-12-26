@@ -118,6 +118,7 @@
         </h4>
         <div class="space-y-2">
           <button
+            v-if="canMove"
             type="button"
             @click="triggerAction('transfer')"
             class="w-full p-3 rounded-xl border border-orange-200 dark:border-[#FC6714]/30 bg-orange-50/40 dark:bg-[#FC6714]/10 hover:bg-orange-100/60 dark:hover:bg-[#FC6714]/20 transition flex items-center justify-between text-left cursor-pointer group"
@@ -135,6 +136,7 @@
           </button>
 
           <button
+            v-if="hasPermission('supplies.materials.manage')"
             type="button"
             @click="triggerAction('material')"
             class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition flex items-center justify-between text-left cursor-pointer group shadow-2xs"
@@ -152,6 +154,7 @@
           </button>
 
           <button
+            v-if="hasPermission('supplies.materials.manage')"
             type="button"
             @click="triggerAction('import-materials')"
             class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition flex items-center justify-between text-left cursor-pointer group shadow-2xs"
@@ -169,6 +172,7 @@
           </button>
 
           <button
+            v-if="hasPermission('supplies.depots.manage')"
             type="button"
             @click="triggerAction('depot')"
             class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition flex items-center justify-between text-left cursor-pointer group shadow-2xs"
@@ -186,6 +190,7 @@
           </button>
 
           <button
+            v-if="hasPermission('supplies.clusters.manage')"
             type="button"
             @click="triggerAction('cluster')"
             class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition flex items-center justify-between text-left cursor-pointer group shadow-2xs"
@@ -244,6 +249,10 @@ import {
   MapPin, Zap, ArrowUpRight, AlertTriangle, FileSpreadsheet, FileStack
 } from 'lucide-vue-next';
 import BaseModal from '@/components/common/BaseModal.vue';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
+const canMove = computed(() => hasPermission('supplies.movements.create') || hasPermission('supplies.transfers.create'));
 
 const props = defineProps<{
   modelValue: boolean;

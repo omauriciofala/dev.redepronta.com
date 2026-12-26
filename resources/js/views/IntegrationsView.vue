@@ -150,6 +150,7 @@
                 class="flex-1 h-9 px-3 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-slate-900 dark:text-slate-100 outline-hidden focus:ring-2 focus:ring-2 focus:ring-[#FC6714]/40 focus:border-[#FC6714]"
               />
               <button
+                v-if="hasPermission('integrations.execute')"
                 type="button"
                 @click="runCnpjTest"
                 :disabled="loadingCnpjTest"
@@ -239,6 +240,7 @@
                 class="flex-1 h-9 px-3 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-slate-900 dark:text-slate-100 outline-hidden focus:ring-2 focus:ring-emerald-500"
               />
               <button
+                v-if="hasPermission('integrations.execute')"
                 type="button"
                 @click="runCepTest"
                 :disabled="loadingCepTest"
@@ -393,6 +395,9 @@ import {
   MessageSquare,
   Server
 } from 'lucide-vue-next';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
 
 const refreshing = ref(false);
 

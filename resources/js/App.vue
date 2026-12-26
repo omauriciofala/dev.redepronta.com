@@ -1,21 +1,21 @@
 <template>
   <LoginView v-if="currentView === 'login' || !isAuthenticated" />
   <AppLayout v-else>
-    <UsersView v-if="currentView === 'users' && isAdmin" />
-    <DeveloperView v-else-if="currentView === 'developer' && isAdmin" />
-    <DesignSystemView v-else-if="currentView === 'design-system'" />
-    <ChangelogView v-else-if="currentView === 'changelog'" />
-    <IntegrationsView v-else-if="currentView === 'integrations'" />
-    <SettingsView v-else-if="currentView === 'settings'" />
-    <TasksView v-else-if="currentView === 'tasks'" />
-    <OperationsView v-else-if="currentView === 'operations'" />
-    <SuppliesView v-else-if="currentView === 'supplies'" />
+    <UsersView v-if="visibleView === 'users'" />
+    <DeveloperView v-else-if="visibleView === 'developer'" />
+    <DesignSystemView v-else-if="visibleView === 'design-system'" />
+    <ChangelogView v-else-if="visibleView === 'changelog'" />
+    <IntegrationsView v-else-if="visibleView === 'integrations'" />
+    <SettingsView v-else-if="visibleView === 'settings'" />
+    <TasksView v-else-if="visibleView === 'tasks'" />
+    <OperationsView v-else-if="visibleView === 'operations'" />
+    <SuppliesView v-else-if="visibleView === 'supplies'" />
     <PeopleView v-else />
   </AppLayout>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import AppLayout from './components/layout/AppLayout.vue';
 import PeopleView from './views/PeopleView.vue';
 import SuppliesView from './views/SuppliesView.vue';
@@ -28,11 +28,26 @@ import IntegrationsView from './views/IntegrationsView.vue';
 import SettingsView from './views/SettingsView.vue';
 import TasksView from './views/TasksView.vue';
 import OperationsView from './views/OperationsView.vue';
-import { useNavigation } from './composables/useNavigation';
+import { useNavigation, type ActiveView } from './composables/useNavigation';
 import { useAuth } from './composables/useAuth';
 
 const { currentView } = useNavigation();
-const { fetchCurrentUser, isAuthenticated, isAdmin } = useAuth();
+const { fetchCurrentUser, isAuthenticated, isAdmin, hasPermission } = useAuth();
+
+// Telas restritas; as demais exigem apenas sessão
+const viewAccess: Partial<Record<ActiveView, () => boolean>> = {
+  people: () => hasPermission('people.view'),
+  supplies: () => hasPermission('supplies.view'),
+  changelog: () => hasPermission('changelog.view'),
+  integrations: () => hasPermission('integrations.view'),
+  users: () => isAdmin.value,
+  developer: () => isAdmin.value,
+};
+const canView = (view: ActiveView) => viewAccess[view]?.() ?? true;
+const visibleView = computed<ActiveView>(() => {
+  if (canView(currentView.value)) return currentView.value;
+  return canView('people') ? 'people' : 'tasks';
+});
 
 onMounted(() => {
   fetchCurrentUser();

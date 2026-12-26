@@ -171,6 +171,7 @@
         <div class="space-y-2">
           <!-- Exportar CSV -->
           <button
+            v-if="hasPermission('people.export')"
             type="button"
             @click="exportCsv"
             :disabled="isExporting"
@@ -191,6 +192,7 @@
 
           <!-- Importar Lote -->
           <button
+            v-if="hasPermission('people.create')"
             type="button"
             @click="emit('openImport')"
             class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-orange-300 dark:hover:border-[#FC6714]/50 bg-white dark:bg-slate-900 hover:bg-orange-50/50 dark:hover:bg-[#FC6714]/10 transition flex items-center justify-between text-left cursor-pointer shadow-2xs group"
@@ -217,6 +219,7 @@
         </h4>
         <div class="grid grid-cols-1 gap-1.5">
           <button
+            v-if="hasPermission('basics.geo')"
             type="button"
             @click="openAuxModal('states')"
             class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between text-slate-700 dark:text-slate-200 transition cursor-pointer"
@@ -229,6 +232,7 @@
           </button>
 
           <button
+            v-if="hasPermission('basics.geo')"
             type="button"
             @click="openAuxModal('cities')"
             class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between text-slate-700 dark:text-slate-200 transition cursor-pointer"
@@ -241,6 +245,7 @@
           </button>
 
           <button
+            v-if="hasPermission('basics.geo')"
             type="button"
             @click="openAuxModal('neighborhoods')"
             class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between text-slate-700 dark:text-slate-200 transition cursor-pointer"
@@ -253,6 +258,7 @@
           </button>
 
           <button
+            v-if="hasPermission('basics.groups')"
             type="button"
             @click="openAuxModal('groups')"
             class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between text-slate-700 dark:text-slate-200 transition cursor-pointer"
@@ -265,6 +271,7 @@
           </button>
 
           <button
+            v-if="hasPermission('basics.cnae')"
             type="button"
             @click="openAuxModal('cnaes')"
             class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between text-slate-700 dark:text-slate-200 transition cursor-pointer"
@@ -328,6 +335,9 @@ import {
 } from 'lucide-vue-next';
 import BaseModal from '../common/BaseModal.vue';
 import axios from 'axios';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
 
 const props = defineProps<{
   modelValue?: boolean;

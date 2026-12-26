@@ -42,6 +42,7 @@
 
       <!-- Item Pessoas -->
       <button
+        v-if="hasPermission('people.view')"
         type="button"
         @click="setView('people')"
         :class="currentView === 'people'
@@ -100,6 +101,7 @@
 
       <!-- Item Suprimentos & WMS -->
       <button
+        v-if="hasPermission('supplies.view')"
         type="button"
         @click="setView('supplies')"
         :class="currentView === 'supplies'
@@ -145,6 +147,7 @@
 
       <!-- Item Change-log -->
       <button
+        v-if="hasPermission('changelog.view')"
         type="button"
         @click="setView('changelog')"
         :class="currentView === 'changelog'
@@ -158,6 +161,7 @@
 
       <!-- Item APIs & Integrações -->
       <button
+        v-if="hasPermission('integrations.view')"
         type="button"
         @click="setView('integrations')"
         :class="currentView === 'integrations'
@@ -251,7 +255,7 @@ import { useTenant } from '../../composables/useTenant';
 
 const { theme, toggleTheme } = useTheme();
 const { currentView, setView } = useNavigation();
-const { currentUser, isAdmin, logout } = useAuth();
+const { currentUser, isAdmin, hasPermission, logout } = useAuth();
 const { tenantName, tenantLogo, currentTenant, fetchTenant } = useTenant();
 
 const logoHasError = ref(false);

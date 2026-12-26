@@ -1340,7 +1340,7 @@
 
           <!-- Botão Excluir Cadastro (apenas em edição) -->
           <button
-            v-if="isEditing && personToEdit"
+            v-if="isEditing && personToEdit && hasPermission('people.delete')"
             type="button"
             @click="handleDeletePerson"
             :disabled="isSubmitting || isDeleting"
@@ -1363,6 +1363,7 @@
             Cancelar
           </button>
           <button
+            v-if="hasPermission(isEditing ? 'people.edit' : 'people.create')"
             type="submit"
             form="personForm"
             :disabled="isSubmitting || isDeleting"
@@ -1430,7 +1431,7 @@ const commercialCityInfo = reactive({
 
 // Abas de Navegação Interna Dinâmicas
 const activeTab = ref('principal');
-const { isAdmin } = useAuth();
+const { isAdmin, hasPermission } = useAuth();
 
 const availableTabs = computed(() => {
   const list = [

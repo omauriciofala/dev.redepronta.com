@@ -25,10 +25,13 @@ class PersonController extends Controller
             'group_id', 'group_name', 'group', 'persona', 'role', 'sort_by', 'sort_direction'
         ]);
 
-        $people = $this->personService->list(
-            $filters,
-            $request->integer('per_page', 15)
-        );
+        // Páginas grandes equivalem a exportar a base e exigem a permissão correspondente
+        $perPage = $request->integer('per_page', 15);
+        if (! $request->user()->hasPermission('people.export')) {
+            $perPage = min($perPage, 100);
+        }
+
+        $people = $this->personService->list($filters, $perPage);
 
         $counts = $this->personService->getCounts();
 
