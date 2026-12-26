@@ -34,6 +34,8 @@ class MaterialImportTest extends TestCase
             'email' => 'wms@import-test.com',
         ]);
 
+        $this->user->update(['account_id' => $this->account->id]);
+        $this->actingAs($this->user);
         session(['active_account_id' => $this->account->id]);
 
         $this->unitUn = Unit::whereIn('code', ['UND', 'UN'])->first() ?? Unit::create(['code' => 'UND', 'name' => 'Unidade', 'is_active' => true]);

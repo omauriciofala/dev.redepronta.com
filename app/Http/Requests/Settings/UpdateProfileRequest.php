@@ -14,8 +14,7 @@ class UpdateProfileRequest extends FormRequest
 
     public function rules(): array
     {
-        $user = $this->user() ?? auth()->user() ?? \App\Models\User::where('email', 'admin@redepronta.com')->first() ?? \App\Models\User::first();
-        $userId = $user?->id;
+        $userId = $this->user()?->id;
 
         return [
             'name' => ['required', 'string', 'min:3', 'max:150'],

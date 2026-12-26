@@ -25,7 +25,7 @@ class TaskController extends Controller
 
     protected function getUserId(): int
     {
-        return auth()->id() ?? \App\Models\User::first()?->id ?? 1;
+        return auth()->id();
     }
 
     public function index(Request $request): JsonResponse

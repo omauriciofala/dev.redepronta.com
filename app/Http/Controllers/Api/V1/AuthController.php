@@ -74,24 +74,7 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        $user = Auth::user();
-
-        // Se não houver sessão ativa ainda, para uso no ERP autentica o usuário padrão ativo
-        if (!$user) {
-            $user = User::with(['role', 'person', 'account'])->where('status', 'active')->first();
-            if ($user) {
-                Auth::login($user, true);
-                if ($request->hasSession()) {
-                    $request->session()->put('active_account_id', $user->account_id);
-                }
-            }
-        } else {
-            $user->load(['role', 'person', 'account']);
-        }
-
-        if (!$user) {
-            return response()->json(['user' => null], 401);
-        }
+        $user = $request->user()->load(['role', 'person', 'account']);
 
         return response()->json([
             'user' => [

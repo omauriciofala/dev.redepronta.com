@@ -28,6 +28,7 @@ class BasicRecordsApiTest extends TestCase
             'subdomain' => 'teste',
             'status' => 'active',
         ]);
+        $this->signIn($this->account);
 
         $this->state = State::create([
             'code' => 'MG',

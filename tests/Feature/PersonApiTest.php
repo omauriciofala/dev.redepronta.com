@@ -69,6 +69,7 @@ class PersonApiTest extends TestCase
             'subdomain' => 'matriz',
             'status' => 'active',
         ]);
+        $this->signIn($this->account);
 
         $state = State::create([
             'code' => 'SP',

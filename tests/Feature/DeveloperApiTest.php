@@ -11,6 +11,13 @@ class DeveloperApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->signIn();
+    }
+
     public function test_can_fetch_developer_stats(): void
     {
         $response = $this->getJson('/api/v1/dev/stats');

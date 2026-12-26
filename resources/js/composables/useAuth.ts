@@ -42,6 +42,19 @@ const currentUser = ref<AuthUser | null>(savedUser);
 const isLoading = ref(false);
 const authError = ref<string | null>(null);
 
+const clearCurrentUser = () => {
+  currentUser.value = null;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+};
+
+// Sessão ausente ou expirada: volta para a tela de login
+axios.interceptors.response.use(undefined, (error) => {
+  if (error.response?.status === 401) clearCurrentUser();
+  return Promise.reject(error);
+});
+
 export function useAuth() {
   const isAuthenticated = computed(() => !!currentUser.value);
   const isSuperAdmin = computed(() => !!currentUser.value?.is_super_admin);
@@ -82,10 +95,7 @@ export function useAuth() {
     } catch (e) {
       // Ignora erro de rede no logout
     } finally {
-      currentUser.value = null;
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
+      clearCurrentUser();
       window.location.hash = 'login';
     }
   };
@@ -100,7 +110,7 @@ export function useAuth() {
         } catch (e) {}
       }
     } catch (e) {
-      // Se der 401 ou erro, mantém estado offline ou null
+      // O 401 já é tratado no interceptor; em falha de rede mantém o estado salvo
     }
   };
 

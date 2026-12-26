@@ -11,6 +11,13 @@ class GeoApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->signIn();
+    }
+
     public function test_can_paginate_cities(): void
     {
         $state = State::create(['code' => 'SP', 'name' => 'São Paulo']);

@@ -8,43 +8,10 @@ use App\Models\Account;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class TenantSettingsController extends Controller
 {
-    /**
-     * Resolve o usuário autenticado de forma robusta.
-     */
-    protected function resolveUser(Request $request): ?User
-    {
-        $user = $request->user() ?? Auth::user();
-        if ($user) {
-            return $user;
-        }
-
-        if ($request->hasSession() && $request->session()->has('active_account_id')) {
-            $user = User::where('account_id', $request->session()->get('active_account_id'))
-                ->where('status', 'active')
-                ->first();
-            if ($user) {
-                Auth::login($user, true);
-                return $user;
-            }
-        }
-
-        // Fallback corporativo para ambiente de desenvolvimento / SPA
-        $defaultUser = User::where('email', 'admin@redepronta.com')->first()
-            ?? User::where('status', 'active')->first();
-
-        if ($defaultUser) {
-            Auth::login($defaultUser, true);
-            return $defaultUser;
-        }
-
-        return null;
-    }
-
     /**
      * Verifica se o usuário possui privilégios de administrador ou Super Admin.
      */
@@ -70,7 +37,7 @@ class TenantSettingsController extends Controller
      */
     public function show(Request $request): JsonResponse
     {
-        $user = $this->resolveUser($request);
+        $user = $request->user();
         $account = $user?->account ?? Account::first();
 
         if (!$account) {
@@ -107,7 +74,7 @@ class TenantSettingsController extends Controller
      */
     public function update(UpdateTenantSettingsRequest $request): JsonResponse
     {
-        $user = $this->resolveUser($request);
+        $user = $request->user();
 
         if (!$this->checkAdminAccess($user)) {
             return response()->json([
@@ -169,7 +136,7 @@ class TenantSettingsController extends Controller
      */
     public function uploadLogo(Request $request): JsonResponse
     {
-        $user = $this->resolveUser($request);
+        $user = $request->user();
 
         if (!$this->checkAdminAccess($user)) {
             return response()->json([
@@ -235,7 +202,7 @@ class TenantSettingsController extends Controller
      */
     public function removeLogo(Request $request): JsonResponse
     {
-        $user = $this->resolveUser($request);
+        $user = $request->user();
 
         if (!$this->checkAdminAccess($user)) {
             return response()->json([
@@ -272,7 +239,7 @@ class TenantSettingsController extends Controller
      */
     public function uploadFavicon(Request $request): JsonResponse
     {
-        $user = $this->resolveUser($request);
+        $user = $request->user();
 
         if (!$this->checkAdminAccess($user)) {
             return response()->json([
@@ -337,7 +304,7 @@ class TenantSettingsController extends Controller
      */
     public function removeFavicon(Request $request): JsonResponse
     {
-        $user = $this->resolveUser($request);
+        $user = $request->user();
 
         if (!$this->checkAdminAccess($user)) {
             return response()->json([

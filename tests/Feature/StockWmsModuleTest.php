@@ -52,6 +52,7 @@ class StockWmsModuleTest extends TestCase
             'document' => '12.345.678/0001-90',
             'status' => 'active',
         ]);
+        $this->signIn($this->account);
 
         $this->unitUnd = Unit::firstOrCreate(['code' => 'UND'], ['name' => 'Unidade']);
         $this->unitMt = Unit::firstOrCreate(['code' => 'MT'], ['name' => 'Metro']);

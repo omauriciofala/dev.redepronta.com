@@ -106,7 +106,7 @@
                   type="text"
                   required
                   autocomplete="username"
-                  placeholder="admin@redepronta.com"
+                  placeholder="voce@empresa.com.br"
                   class="w-full pl-9 pr-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FC6714] focus:border-transparent transition-all shadow-2xs"
                 />
               </div>
@@ -176,20 +176,6 @@
             </button>
           </form>
 
-          <!-- Dica Rápida de Acesso em Desenvolvimento -->
-          <div class="mt-5 p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
-            <span class="font-bold text-slate-700 dark:text-slate-300">Acesso Matriz Padrão:</span>
-            <div class="mt-1 flex items-center justify-between text-slate-600 dark:text-slate-400">
-              <code>admin@redepronta.com</code>
-              <button
-                type="button"
-                @click="fillAdminCredentials"
-                class="text-[#FC6714] font-semibold hover:underline cursor-pointer"
-              >
-                Preencher
-              </button>
-            </div>
-          </div>
         </div>
 
         <!-- Rodapé com Copyright e Créditos -->
@@ -213,17 +199,12 @@ const { login } = useAuth();
 const { setView } = useNavigation();
 const { theme, toggleTheme } = useTheme();
 
-const email = ref('admin@redepronta.com');
+const email = ref('');
 const password = ref('');
 const remember = ref(true);
 const showPassword = ref(false);
 const isLoading = ref(false);
 const errorMessage = ref('');
-
-const fillAdminCredentials = () => {
-  email.value = 'admin@redepronta.com';
-  password.value = 'password';
-};
 
 const alertForgotPassword = () => {
   window.alert('Para redefinir sua senha, solicite suporte ao Administrador Geral da sua empresa ou contate suporte@redepronta.com.');

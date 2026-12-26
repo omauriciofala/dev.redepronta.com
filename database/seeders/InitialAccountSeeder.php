@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use App\Models\Account;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class InitialAccountSeeder extends Seeder
 {
@@ -27,14 +28,21 @@ class InitialAccountSeeder extends Seeder
             ]
         );
 
-        User::firstOrCreate(
+        // Senha aleatória, exibida só na criação: o repositório é público
+        $password = Str::password(20, symbols: false);
+
+        $user = User::firstOrCreate(
             ['email' => 'admin@redepronta.com'],
             [
                 'account_id' => $account->id,
                 'name' => 'Administrador Matriz',
                 'email' => 'admin@redepronta.com',
-                'password' => Hash::make('RedePronta@2026'),
+                'password' => Hash::make($password),
             ]
         );
+
+        if ($user->wasRecentlyCreated) {
+            $this->command?->warn("Senha inicial de {$user->email}: {$password}");
+        }
     }
 }

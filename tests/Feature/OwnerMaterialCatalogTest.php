@@ -40,6 +40,8 @@ class OwnerMaterialCatalogTest extends TestCase
             'email' => 'gestor@telecom-ops.com',
         ]);
 
+        $this->user->update(['account_id' => $this->account->id]);
+        $this->actingAs($this->user);
         session(['active_account_id' => $this->account->id]);
 
         $this->unit = Unit::firstOrCreate(

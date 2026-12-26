@@ -24,7 +24,16 @@ use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OpenApiController;
 
-Route::prefix('v1')->group(function () {
+// Únicas rotas públicas da API
+Route::prefix('v1/auth')->group(function () {
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('logout', [AuthController::class, 'logout']);
+});
+
+// Todas as demais rotas exigem sessão autenticada
+Route::prefix('v1')->middleware('auth')->group(function () {
+    Route::get('auth/me', [AuthController::class, 'me']);
+
     // APIs e Integrações (CNPJá, ViaCEP, Catálogo de Serviços)
     Route::get('integrations/list', [IntegrationController::class, 'list']);
     Route::get('integrations/cnpj/{tax_id}', [IntegrationController::class, 'cnpj']);
@@ -50,13 +59,6 @@ Route::prefix('v1')->group(function () {
     // Pessoas
     Route::apiResource('people', PersonController::class);
     Route::patch('people/{person}/toggle-status', [PersonController::class, 'toggleStatus']);
-
-    // Autenticação & Sessão
-    Route::prefix('auth')->group(function () {
-        Route::post('login', [AuthController::class, 'login']);
-        Route::post('logout', [AuthController::class, 'logout']);
-        Route::get('me', [AuthController::class, 'me']);
-    });
 
     // Gestão de Usuários, Papéis de Usuários e Permissões
     Route::apiResource('users', UserController::class);

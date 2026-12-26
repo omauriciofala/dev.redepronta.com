@@ -8,11 +8,7 @@ class UpdateTenantSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user() ?? auth()->user();
-        if (!$user) {
-            $user = \App\Models\User::where('email', 'admin@redepronta.com')->first()
-                ?? \App\Models\User::where('status', 'active')->first();
-        }
+        $user = $this->user();
         if (!$user) return false;
         if (!empty($user->is_super_admin)) return true;
         return $user->role && in_array($user->role->slug, ['admin', 'administrador']);
