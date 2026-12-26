@@ -20,7 +20,7 @@
       <template #actions>
         <!-- Botão Primário Laranja (#FC6714) Conforme a Aba Ativa -->
         <button
-          v-if="currentTab === 'tasks'"
+          v-if="canManage && currentTab === 'tasks'"
           type="button"
           @click="openNewTaskModal"
           class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#FC6714] hover:bg-[#E0530A] active:bg-[#C94605] text-white text-sm font-semibold shadow-sm transition active:scale-98 cursor-pointer focus:ring-2 focus:ring-[#FC6714] focus:outline-none"
@@ -30,7 +30,7 @@
         </button>
 
         <button
-          v-else-if="currentTab === 'tickets'"
+          v-else-if="canManage && currentTab === 'tickets'"
           type="button"
           @click="openNewTaskModal"
           class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#FC6714] hover:bg-[#E0530A] active:bg-[#C94605] text-white text-sm font-semibold shadow-sm transition active:scale-98 cursor-pointer focus:ring-2 focus:ring-[#FC6714] focus:outline-none"
@@ -237,7 +237,7 @@
                 <div class="inline-flex items-center gap-1.5">
                   <!-- Botão Promover para Chamado -->
                   <button
-                    v-if="task.status !== 'PROMOTED_TICKET'"
+                    v-if="canManage && task.status !== 'PROMOTED_TICKET'"
                     type="button"
                     @click="openPromoteModal(task)"
                     class="h-7 px-2.5 rounded-md bg-[#FC6714]/10 hover:bg-[#FC6714] text-[#FC6714] hover:text-white font-semibold text-[11px] transition flex items-center gap-1 cursor-pointer"
@@ -247,14 +247,14 @@
                     <span>Promover</span>
                   </button>
 
-                  <span v-else class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                  <span v-if="task.status === 'PROMOTED_TICKET'" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
                     <CheckCircle2 class="w-3.5 h-3.5" />
                     <span>Promovida</span>
                   </span>
 
                   <!-- Botão Editar -->
                   <button
-                    v-if="task.status !== 'PROMOTED_TICKET'"
+                    v-if="canManage && task.status !== 'PROMOTED_TICKET'"
                     type="button"
                     @click="openEditTaskModal(task)"
                     class="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
@@ -265,7 +265,7 @@
 
                   <!-- Botão Excluir -->
                   <button
-                    v-if="task.status !== 'PROMOTED_TICKET'"
+                    v-if="canDelete && task.status !== 'PROMOTED_TICKET'"
                     type="button"
                     @click="deleteTask(task)"
                     class="p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer"
@@ -461,7 +461,7 @@
                 <div class="inline-flex items-center gap-1.5">
                   <!-- Botão Despachar Técnico (se não estiver finalizado) -->
                   <button
-                    v-if="ticket.status !== 'CLOSED' && ticket.status !== 'CANCELED'"
+                    v-if="canManage && ticket.status !== 'CLOSED' && ticket.status !== 'CANCELED'"
                     type="button"
                     @click="openDispatchModal(ticket)"
                     class="h-7 px-2.5 rounded-md bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white font-semibold text-[11px] transition flex items-center gap-1 cursor-pointer"
@@ -473,6 +473,7 @@
 
                   <!-- Botão Excluir Chamado -->
                   <button
+                    v-if="canDelete"
                     type="button"
                     @click="deleteTicket(ticket)"
                     class="p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer"
@@ -606,7 +607,7 @@
                 <div class="inline-flex items-center gap-2">
                   <!-- Botão de Próximo Passo FSM com 1 Clique -->
                   <button
-                    v-if="disp.status === 'DISPATCHED'"
+                    v-if="canManage && disp.status === 'DISPATCHED'"
                     type="button"
                     @click="advanceDispatch(disp, 'ON_ROUTE')"
                     class="h-7 px-2.5 rounded-md bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-600 text-purple-700 dark:text-purple-300 hover:text-white font-semibold text-[11px] transition flex items-center gap-1 cursor-pointer"
@@ -616,7 +617,7 @@
                   </button>
 
                   <button
-                    v-else-if="disp.status === 'ON_ROUTE'"
+                    v-else-if="canManage && disp.status === 'ON_ROUTE'"
                     type="button"
                     @click="advanceDispatch(disp, 'ARRIVED_SITE')"
                     class="h-7 px-2.5 rounded-md bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-600 text-amber-700 dark:text-amber-300 hover:text-white font-semibold text-[11px] transition flex items-center gap-1 cursor-pointer"
@@ -626,7 +627,7 @@
                   </button>
 
                   <button
-                    v-else-if="disp.status === 'ARRIVED_SITE'"
+                    v-else-if="canManage && disp.status === 'ARRIVED_SITE'"
                     type="button"
                     @click="advanceDispatch(disp, 'IN_SERVICE')"
                     class="h-7 px-2.5 rounded-md bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white font-semibold text-[11px] transition flex items-center gap-1 cursor-pointer"
@@ -636,7 +637,7 @@
                   </button>
 
                   <button
-                    v-else-if="disp.status === 'IN_SERVICE'"
+                    v-else-if="canManage && disp.status === 'IN_SERVICE'"
                     type="button"
                     @click="advanceDispatch(disp, 'COMPLETED')"
                     class="h-7 px-2.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white font-semibold text-[11px] transition flex items-center gap-1 cursor-pointer"
@@ -741,6 +742,11 @@ import TablePagination from '../components/common/TablePagination.vue';
 import TaskModal from '../components/operations/TaskModal.vue';
 import PromoteToTicketModal from '../components/operations/PromoteToTicketModal.vue';
 import DispatchModal from '../components/operations/DispatchModal.vue';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
+const canManage = computed(() => hasPermission('operations.manage'));
+const canDelete = computed(() => hasPermission('operations.delete'));
 
 type TabKey = 'tasks' | 'tickets' | 'dispatches';
 

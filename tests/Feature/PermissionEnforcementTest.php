@@ -50,8 +50,8 @@ class PermissionEnforcementTest extends TestCase
             if (! $escrita || ! str_starts_with($route->uri(), 'api/v1/')) {
                 continue;
             }
-            if (preg_match('#^api/v1/(auth|settings|operations)/#', $route->uri())) {
-                continue; // Sessão, dados próprios ou regra própria; operações ainda sem permissões no catálogo
+            if (preg_match('#^api/v1/(auth|settings)/#', $route->uri())) {
+                continue; // Sessão, dados próprios ou regra própria
             }
 
             $protegida = array_filter(
@@ -101,6 +101,20 @@ class PermissionEnforcementTest extends TestCase
             'movimento de transferência' => ['POST', 'stock/movement', ['stock_manager'], ['movement_type' => 'TRANSFER']],
             'movimento sem tipo' => ['POST', 'stock/movement', ['stock_manager']],
             'change-log' => ['GET', 'changelog', ['stock_manager', 'viewer']],
+            'ver tarefas' => ['GET', 'operations/tasks', $todos],
+            'ver chamados' => ['GET', 'operations/tickets', $todos],
+            'ver catálogos' => ['GET', 'operations/catalogs', $todos],
+            'criar tarefa' => ['POST', 'operations/tasks', ['stock_manager', 'frontdesk']],
+            'comentar tarefa' => ['POST', 'operations/tasks/1/comments', ['stock_manager', 'frontdesk']],
+            'atribuir tarefa' => ['PATCH', 'operations/tasks/1/assign', ['stock_manager', 'frontdesk']],
+            'mover tarefa' => ['PATCH', 'operations/tasks/1/status', ['stock_manager', 'frontdesk']],
+            'promover tarefa' => ['POST', 'operations/tasks/1/promote', ['stock_manager', 'frontdesk']],
+            'criar chamado' => ['POST', 'operations/tickets', ['stock_manager', 'frontdesk']],
+            'despachar chamado' => ['POST', 'operations/tickets/1/dispatch', ['stock_manager', 'frontdesk']],
+            'avançar acionamento' => ['PATCH', 'operations/dispatches/1/advance-status', ['stock_manager', 'frontdesk']],
+            'excluir tarefa' => ['DELETE', 'operations/tasks/1', []],
+            'excluir chamado' => ['DELETE', 'operations/tickets/1', []],
+            'excluir acionamento' => ['DELETE', 'operations/dispatches/1', []],
             'openapi' => ['GET', 'docs/openapi.json', []],
         ];
     }
@@ -143,5 +157,22 @@ class PermissionEnforcementTest extends TestCase
 
         $this->entrarComo('frontdesk');
         $this->getJson('/api/v1/people?per_page=5000')->assertStatus(200)->assertJsonPath('meta.per_page', 5000);
+    }
+
+    public function test_migracao_acrescenta_operacoes_sem_redefinir_os_papeis(): void
+    {
+        Permission::where('module', 'operations')->delete();
+        $viewer = Role::where('slug', 'viewer')->firstOrFail();
+        $viewer->permissions()->detach(Permission::where('slug', 'changelog.view')->value('id'));
+
+        $migracao = require database_path('migrations/2026_12_26_000030_add_operations_permissions.php');
+        $migracao->up();
+        $migracao->up();
+
+        $slugs = fn (string $papel) => Role::where('slug', $papel)->firstOrFail()->permissions()->pluck('slug')->sort()->values()->all();
+        $this->assertSame(['operations.view', 'people.view', 'supplies.view'], $slugs('viewer'));
+        $this->assertContains('operations.manage', $slugs('frontdesk'));
+        $this->assertNotContains('operations.delete', $slugs('frontdesk'));
+        $this->assertContains('operations.delete', $slugs('admin'));
     }
 }

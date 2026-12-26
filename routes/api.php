@@ -125,24 +125,30 @@ Route::prefix('v1')->middleware('auth')->group(function () {
     });
 
     // Funil Operacional (Tarefas -> Chamados -> Acionamentos)
-    Route::prefix('operations')->group(function () {
+    Route::prefix('operations')->middleware('permission:operations.view')->group(function () {
         Route::get('catalogs', [\App\Http\Controllers\Api\V1\Operations\OperationsCatalogController::class, 'index']);
 
         // Tarefas (Inbox Universal & Kanban)
         Route::get('tasks/{id}/comments', [\App\Http\Controllers\Api\V1\Operations\TaskController::class, 'comments']);
-        Route::post('tasks/{id}/comments', [\App\Http\Controllers\Api\V1\Operations\TaskController::class, 'addComment']);
-        Route::patch('tasks/{id}/assign', [\App\Http\Controllers\Api\V1\Operations\TaskController::class, 'assign']);
-        Route::patch('tasks/{id}/status', [\App\Http\Controllers\Api\V1\Operations\TaskController::class, 'updateStatus']);
-        Route::post('tasks/{id}/promote', [\App\Http\Controllers\Api\V1\Operations\TaskController::class, 'promote']);
-        Route::apiResource('tasks', \App\Http\Controllers\Api\V1\Operations\TaskController::class);
+        Route::post('tasks/{id}/comments', [\App\Http\Controllers\Api\V1\Operations\TaskController::class, 'addComment'])->middleware('permission:operations.manage');
+        Route::patch('tasks/{id}/assign', [\App\Http\Controllers\Api\V1\Operations\TaskController::class, 'assign'])->middleware('permission:operations.manage');
+        Route::patch('tasks/{id}/status', [\App\Http\Controllers\Api\V1\Operations\TaskController::class, 'updateStatus'])->middleware('permission:operations.manage');
+        Route::post('tasks/{id}/promote', [\App\Http\Controllers\Api\V1\Operations\TaskController::class, 'promote'])->middleware('permission:operations.manage');
+        Route::apiResource('tasks', \App\Http\Controllers\Api\V1\Operations\TaskController::class)
+            ->middlewareFor(['store', 'update'], 'permission:operations.manage')
+            ->middlewareFor('destroy', 'permission:operations.delete');
 
         // Chamados (Tickets & SLA)
-        Route::post('tickets/{id}/dispatch', [\App\Http\Controllers\Api\V1\Operations\TicketController::class, 'dispatch']);
-        Route::apiResource('tickets', \App\Http\Controllers\Api\V1\Operations\TicketController::class);
+        Route::post('tickets/{id}/dispatch', [\App\Http\Controllers\Api\V1\Operations\TicketController::class, 'dispatch'])->middleware('permission:operations.manage');
+        Route::apiResource('tickets', \App\Http\Controllers\Api\V1\Operations\TicketController::class)
+            ->middlewareFor(['store', 'update'], 'permission:operations.manage')
+            ->middlewareFor('destroy', 'permission:operations.delete');
 
         // Acionamentos de Campo (Dispatches & FSM)
-        Route::patch('dispatches/{id}/advance-status', [\App\Http\Controllers\Api\V1\Operations\DispatchController::class, 'advanceStatus']);
-        Route::apiResource('dispatches', \App\Http\Controllers\Api\V1\Operations\DispatchController::class)->except(['update']);
+        Route::patch('dispatches/{id}/advance-status', [\App\Http\Controllers\Api\V1\Operations\DispatchController::class, 'advanceStatus'])->middleware('permission:operations.manage');
+        Route::apiResource('dispatches', \App\Http\Controllers\Api\V1\Operations\DispatchController::class)->except(['update'])
+            ->middlewareFor('store', 'permission:operations.manage')
+            ->middlewareFor('destroy', 'permission:operations.delete');
     });
 
     // Change-log Vivo

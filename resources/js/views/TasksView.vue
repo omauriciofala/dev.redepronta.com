@@ -53,6 +53,7 @@
 
         <!-- Botão Primário Laranja (#FC6714) -->
         <button
+          v-if="canManage"
           type="button"
           @click="openNewTaskModal"
           class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#FC6714] hover:bg-[#E0530A] active:bg-[#C94605] text-white text-sm font-semibold shadow-sm transition active:scale-98 cursor-pointer focus:ring-2 focus:ring-[#FC6714] focus:outline-none"
@@ -263,7 +264,7 @@
 
                 <!-- Botão Promover para Chamado -->
                 <button
-                  v-if="task.status !== 'PROMOTED_TICKET'"
+                  v-if="canManage && task.status !== 'PROMOTED_TICKET'"
                   type="button"
                   @click="openPromoteModal(task)"
                   class="h-7 px-2.5 rounded-md bg-[#FC6714]/10 hover:bg-[#FC6714] text-[#FC6714] hover:text-white font-semibold text-[11px] transition flex items-center gap-1 cursor-pointer"
@@ -275,7 +276,7 @@
 
                 <!-- Botão Editar -->
                 <button
-                  v-if="task.status !== 'PROMOTED_TICKET'"
+                  v-if="canManage && task.status !== 'PROMOTED_TICKET'"
                   type="button"
                   @click="openEditTaskModal(task)"
                   class="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
@@ -286,7 +287,7 @@
 
                 <!-- Botão Excluir -->
                 <button
-                  v-if="task.status !== 'PROMOTED_TICKET'"
+                  v-if="canDelete && task.status !== 'PROMOTED_TICKET'"
                   type="button"
                   @click="deleteTask(task)"
                   class="p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer"
@@ -374,7 +375,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue';
+import { computed, ref, reactive, onMounted } from 'vue';
 import axios from 'axios';
 import {
   CheckSquare,
@@ -397,6 +398,11 @@ import TaskModal from '../components/operations/TaskModal.vue';
 import PromoteToTicketModal from '../components/operations/PromoteToTicketModal.vue';
 import TaskDetailDrawer from '../components/operations/TaskDetailDrawer.vue';
 import TaskKanbanBoard from '../components/operations/TaskKanbanBoard.vue';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
+const canManage = computed(() => hasPermission('operations.manage'));
+const canDelete = computed(() => hasPermission('operations.delete'));
 
 type ViewMode = 'list' | 'kanban';
 

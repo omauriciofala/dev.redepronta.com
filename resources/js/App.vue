@@ -38,6 +38,8 @@ const { fetchCurrentUser, isAuthenticated, isAdmin, hasPermission } = useAuth();
 const viewAccess: Partial<Record<ActiveView, () => boolean>> = {
   people: () => hasPermission('people.view'),
   supplies: () => hasPermission('supplies.view'),
+  tasks: () => hasPermission('operations.view'),
+  operations: () => hasPermission('operations.view'),
   changelog: () => hasPermission('changelog.view'),
   integrations: () => hasPermission('integrations.view'),
   users: () => isAdmin.value,
@@ -46,7 +48,7 @@ const viewAccess: Partial<Record<ActiveView, () => boolean>> = {
 const canView = (view: ActiveView) => viewAccess[view]?.() ?? true;
 const visibleView = computed<ActiveView>(() => {
   if (canView(currentView.value)) return currentView.value;
-  return canView('people') ? 'people' : 'tasks';
+  return (['people', 'tasks', 'settings'] as ActiveView[]).find(canView)!;
 });
 
 onMounted(() => {

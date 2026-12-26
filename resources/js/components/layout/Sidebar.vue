@@ -75,6 +75,7 @@
 
       <!-- Item Tarefas (Inbox & Triagem) -->
       <button
+        v-if="hasPermission('operations.view')"
         type="button"
         @click="setView('tasks')"
         :class="currentView === 'tasks'
@@ -88,6 +89,7 @@
 
       <!-- Item Funil Operacional (FSM) -->
       <button
+        v-if="hasPermission('operations.view')"
         type="button"
         @click="setView('operations')"
         :class="currentView === 'operations'

@@ -1031,6 +1031,7 @@ const formatModuleName = (mod: string) => {
   const map: Record<string, string> = {
     people: 'Pessoas & Clientes',
     supplies: 'Suprimentos & WMS',
+    operations: 'Funil Operacional',
     access: 'Usuários & Permissões',
     basics: 'Cadastros Básicos',
     integrations: 'Integrações & APIs',

@@ -96,6 +96,26 @@ class AccessControlSeeder extends Seeder
                 'description' => 'Permite transferir materiais e seriais entre depósitos e clusters.'
             ],
 
+            // Módulo Funil Operacional
+            [
+                'module' => 'operations',
+                'name' => 'Visualizar Tarefas & Chamados',
+                'slug' => 'operations.view',
+                'description' => 'Permite consultar tarefas, chamados, acionamentos e comentários.'
+            ],
+            [
+                'module' => 'operations',
+                'name' => 'Gerenciar Tarefas & Chamados',
+                'slug' => 'operations.manage',
+                'description' => 'Permite criar, editar, comentar, atribuir, promover e despachar demandas.'
+            ],
+            [
+                'module' => 'operations',
+                'name' => 'Excluir Tarefas & Chamados',
+                'slug' => 'operations.delete',
+                'description' => 'Permite excluir tarefas, chamados e acionamentos.'
+            ],
+
             // Módulo Usuários & Permissões
             [
                 'module' => 'access',
@@ -226,7 +246,7 @@ class AccessControlSeeder extends Seeder
             );
             $stockManagerPerms = Permission::where(function ($q) {
                 $q->where('module', 'supplies')
-                  ->orWhereIn('slug', ['people.view', 'basics.groups', 'basics.geo', 'changelog.view']);
+                  ->orWhereIn('slug', ['people.view', 'basics.groups', 'basics.geo', 'changelog.view', 'operations.view', 'operations.manage']);
             })->pluck('id')->all();
             $stockManagerRole->permissions()->sync($stockManagerPerms);
 
@@ -244,6 +264,7 @@ class AccessControlSeeder extends Seeder
                 'supplies.movements.create',
                 'supplies.serials.manage',
                 'people.view',
+                'operations.view',
             ])->pluck('id')->all();
             $stockOpRole->permissions()->sync($stockOpPerms);
 
@@ -259,7 +280,7 @@ class AccessControlSeeder extends Seeder
             $frontdeskPerms = Permission::where(function ($q) {
                 $q->where('module', 'people')
                   ->orWhere('module', 'basics')
-                  ->orWhereIn('slug', ['integrations.view', 'integrations.execute']);
+                  ->orWhereIn('slug', ['integrations.view', 'integrations.execute', 'operations.view', 'operations.manage']);
             })->pluck('id')->all();
             $frontdeskRole->permissions()->sync($frontdeskPerms);
 
@@ -276,6 +297,7 @@ class AccessControlSeeder extends Seeder
                 'people.view',
                 'supplies.view',
                 'changelog.view',
+                'operations.view',
             ])->pluck('id')->all();
             $viewerRole->permissions()->sync($viewerPerms);
 

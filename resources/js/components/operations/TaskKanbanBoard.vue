@@ -55,6 +55,7 @@
                 <span class="text-[10px]">{{ task.comments_count }}</span>
               </span>
               <button
+                v-if="canManage"
                 type="button"
                 @click.stop="$emit('move-status', task, 'TRIAGED')"
                 class="px-2 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold transition flex items-center gap-0.5"
@@ -117,6 +118,7 @@
 
           <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
             <button
+              v-if="canManage"
               type="button"
               @click.stop="$emit('promote-ticket', task)"
               class="px-2 py-0.5 rounded bg-[#FC6714]/15 hover:bg-[#FC6714] text-[#FC6714] hover:text-white text-[10px] font-bold transition flex items-center gap-0.5"
@@ -127,6 +129,7 @@
             </button>
 
             <button
+              v-if="canManage"
               type="button"
               @click.stop="$emit('move-status', task, 'RESOLVED_INTERNAL')"
               class="px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-bold transition flex items-center gap-0.5"
@@ -183,6 +186,7 @@
           <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
             <span>Resolvida internamente</span>
             <button
+              v-if="canManage"
               type="button"
               @click.stop="$emit('move-status', task, 'TRIAGED')"
               class="text-[10px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline cursor-pointer"
@@ -249,6 +253,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import {
   MessageSquare,
   Sparkles,
@@ -256,6 +261,10 @@ import {
   Check,
   CheckCircle2,
 } from 'lucide-vue-next';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
+const canManage = computed(() => hasPermission('operations.manage'));
 
 const props = defineProps<{
   tasks: any[];

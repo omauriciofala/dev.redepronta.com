@@ -109,6 +109,7 @@
                 </div>
                 <select
                   :value="task?.assigned_user_id || ''"
+                  :disabled="!canManage"
                   @change="handleAssignChange(($event.target as HTMLSelectElement).value)"
                   class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-xs focus:ring-2 focus:ring-[#FC6714] focus:outline-none"
                 >
@@ -133,7 +134,7 @@
                     :key="st.key"
                     type="button"
                     @click="handleStatusChange(st.key)"
-                    :disabled="task?.status === 'PROMOTED_TICKET' && st.key !== 'PROMOTED_TICKET'"
+                    :disabled="!canManage || task?.status === 'PROMOTED_TICKET' && st.key !== 'PROMOTED_TICKET'"
                     :class="task?.status === st.key
                       ? 'bg-[#FC6714] text-white font-bold shadow-2xs'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
@@ -202,7 +203,7 @@
                 </div>
 
                 <!-- Formulário para Novo Comentário -->
-                <form @submit.prevent="submitComment" class="space-y-2 pt-1">
+                <form v-if="canManage" @submit.prevent="submitComment" class="space-y-2 pt-1">
                   <textarea
                     v-model="newComment"
                     rows="2"
@@ -229,7 +230,7 @@
             <!-- Rodapé do Drawer -->
             <div class="p-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between gap-3">
               <button
-                v-if="task?.status !== 'PROMOTED_TICKET'"
+                v-if="canManage && task?.status !== 'PROMOTED_TICKET'"
                 type="button"
                 @click="$emit('promote', task)"
                 class="px-4 py-2 rounded-lg bg-[#FC6714] hover:bg-[#E0530A] text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
@@ -237,7 +238,7 @@
                 <Sparkles class="w-3.5 h-3.5" />
                 <span>Promover para Chamado</span>
               </button>
-              <div v-else class="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
+              <div v-if="task?.status === 'PROMOTED_TICKET'" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
                 <CheckCircle2 class="w-4 h-4" />
                 <span>Promovida para Chamado (Protocolo Ativo)</span>
               </div>
@@ -258,7 +259,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import axios from 'axios';
 import {
   X,
@@ -272,6 +273,10 @@ import {
   Sparkles,
   CheckCircle2,
 } from 'lucide-vue-next';
+import { useAuth } from '@/composables/useAuth';
+
+const { hasPermission } = useAuth();
+const canManage = computed(() => hasPermission('operations.manage'));
 
 const props = defineProps<{
   modelValue: boolean;
