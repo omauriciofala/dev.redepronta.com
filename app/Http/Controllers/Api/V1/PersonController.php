@@ -41,7 +41,7 @@ class PersonController extends Controller
 
     public function store(StorePersonRequest $request): JsonResponse
     {
-        $person = $this->personService->create($request->validated());
+        $person = $this->personService->create($request->validated(), $request->user()->isAdmin());
         $person->load(['city.state', 'gender', 'group', 'user.role', 'user.permissions']);
 
         return (new PersonResource($person))
@@ -57,7 +57,7 @@ class PersonController extends Controller
 
     public function update(UpdatePersonRequest $request, Person $person): PersonResource
     {
-        $updated = $this->personService->update($person, $request->validated());
+        $updated = $this->personService->update($person, $request->validated(), $request->user()->isAdmin());
         return new PersonResource($updated);
     }
 

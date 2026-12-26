@@ -61,10 +61,12 @@ Route::prefix('v1')->middleware('auth')->group(function () {
     Route::patch('people/{person}/toggle-status', [PersonController::class, 'toggleStatus']);
 
     // Gestão de Usuários, Papéis de Usuários e Permissões
-    Route::apiResource('users', UserController::class);
-    Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus']);
-    Route::apiResource('roles', RoleController::class);
-    Route::get('permissions', [PermissionController::class, 'index']);
+    Route::middleware('can:admin')->group(function () {
+        Route::apiResource('users', UserController::class);
+        Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus']);
+        Route::apiResource('roles', RoleController::class);
+        Route::get('permissions', [PermissionController::class, 'index']);
+    });
 
     // Suprimentos, Depósitos Físicos & Clusters Regionais (Sprint 2 - WMS)
     Route::apiResource('clusters', ClusterController::class);
@@ -145,7 +147,7 @@ Route::prefix('v1')->middleware('auth')->group(function () {
     });
 
     // Ferramentas de Desenvolvedor / Sandbox
-    Route::prefix('dev')->group(function () {
+    Route::prefix('dev')->middleware('can:admin')->group(function () {
         Route::get('stats', [DeveloperController::class, 'stats']);
         Route::post('reset', [DeveloperController::class, 'reset']);
         Route::post('populate-people', [DeveloperController::class, 'populatePeople']);

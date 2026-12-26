@@ -59,6 +59,9 @@ export function useAuth() {
   const isAuthenticated = computed(() => !!currentUser.value);
   const isSuperAdmin = computed(() => !!currentUser.value?.is_super_admin);
 
+  const isAdmin = computed(() => isSuperAdmin.value
+    || ['admin', 'administrador'].includes(currentUser.value?.role?.slug ?? ''));
+
   const hasPermission = (slug: string): boolean => {
     if (!currentUser.value) return false;
     if (currentUser.value.is_super_admin) return true;
@@ -125,6 +128,7 @@ export function useAuth() {
     currentUser,
     isAuthenticated,
     isSuperAdmin,
+    isAdmin,
     isLoading,
     authError,
     login,

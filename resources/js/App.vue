@@ -1,8 +1,8 @@
 <template>
   <LoginView v-if="currentView === 'login' || !isAuthenticated" />
   <AppLayout v-else>
-    <UsersView v-if="currentView === 'users'" />
-    <DeveloperView v-else-if="currentView === 'developer'" />
+    <UsersView v-if="currentView === 'users' && isAdmin" />
+    <DeveloperView v-else-if="currentView === 'developer' && isAdmin" />
     <DesignSystemView v-else-if="currentView === 'design-system'" />
     <ChangelogView v-else-if="currentView === 'changelog'" />
     <IntegrationsView v-else-if="currentView === 'integrations'" />
@@ -32,7 +32,7 @@ import { useNavigation } from './composables/useNavigation';
 import { useAuth } from './composables/useAuth';
 
 const { currentView } = useNavigation();
-const { fetchCurrentUser, isAuthenticated } = useAuth();
+const { fetchCurrentUser, isAuthenticated, isAdmin } = useAuth();
 
 onMounted(() => {
   fetchCurrentUser();

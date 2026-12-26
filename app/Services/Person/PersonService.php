@@ -143,9 +143,9 @@ class PersonService
         ];
     }
 
-    public function create(array $data): Person
+    public function create(array $data, bool $manageAccess = false): Person
     {
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $manageAccess) {
             if (empty($data['account_id'])) {
                 $data['account_id'] = session('active_account_id') ?? \App\Models\Account::first()?->id ?? 1;
             }
@@ -155,15 +155,20 @@ class PersonService
                     $data['group_name'] = $grp->name;
                 }
             }
+            if (!$manageAccess) {
+                unset($data['is_user']);
+            }
             $person = Person::create($data);
-            $this->syncUser($person, $data);
+            if ($manageAccess) {
+                $this->syncUser($person, $data);
+            }
             return $person->fresh(['city.state', 'gender', 'group', 'user.role', 'user.permissions']);
         });
     }
 
-    public function update(Person $person, array $data): Person
+    public function update(Person $person, array $data, bool $manageAccess = false): Person
     {
-        return DB::transaction(function () use ($person, $data) {
+        return DB::transaction(function () use ($person, $data, $manageAccess) {
             if (!empty($data['group_id'])) {
                 $grp = \App\Models\PersonGroup::find($data['group_id']);
                 if ($grp) {
@@ -173,14 +178,20 @@ class PersonService
                 $data['group_name'] = null;
             }
 
+            if (!$manageAccess) {
+                unset($data['is_user']);
+            }
             $person->update($data);
-            $this->syncUser($person, $data);
+            if ($manageAccess) {
+                $this->syncUser($person, $data);
+            }
             return $person->fresh(['city.state', 'gender', 'group', 'user.role', 'user.permissions']);
         });
     }
 
     /**
      * Sincroniza os dados de acesso de usuário com a pessoa.
+     * Só deve ser chamado em nome de um administrador.
      */
     protected function syncUser(Person $person, array $data): void
     {
@@ -203,7 +214,7 @@ class PersonService
                 $user = new \App\Models\User();
                 $user->account_id = $person->account_id;
                 $user->person_id = $person->id;
-                $password = !empty($data['user_password']) ? $data['user_password'] : '12345678';
+                $password = !empty($data['user_password']) ? $data['user_password'] : \Illuminate\Support\Str::password(32);
                 $user->password = bcrypt($password);
             } else {
                 $user->person_id = $person->id;

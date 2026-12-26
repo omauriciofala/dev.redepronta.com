@@ -55,6 +55,7 @@
 
       <!-- Item Usuários & Acessos (RBAC) -->
       <button
+        v-if="isAdmin"
         type="button"
         @click="setView('users')"
         :class="currentView === 'users'
@@ -117,6 +118,7 @@
 
       <!-- Item Desenvolvedor -->
       <button
+        v-if="isAdmin"
         type="button"
         @click="setView('developer')"
         :class="currentView === 'developer'
@@ -249,7 +251,7 @@ import { useTenant } from '../../composables/useTenant';
 
 const { theme, toggleTheme } = useTheme();
 const { currentView, setView } = useNavigation();
-const { currentUser, logout } = useAuth();
+const { currentUser, isAdmin, logout } = useAuth();
 const { tenantName, tenantLogo, currentTenant, fetchTenant } = useTenant();
 
 const logoHasError = ref(false);

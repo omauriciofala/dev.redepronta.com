@@ -415,6 +415,7 @@
 
             <!-- 9. Usuário do Sistema -->
             <div
+              v-if="isAdmin"
               @click="toggleUserRole"
               :class="form.is_user
                 ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 shadow-xs ring-1 ring-indigo-500/30'
@@ -1387,6 +1388,7 @@ import {
 } from 'lucide-vue-next';
 import axios from 'axios';
 import BaseModal from '../common/BaseModal.vue';
+import { useAuth } from '../../composables/useAuth';
 import CitySearchSelect from '../common/CitySearchSelect.vue';
 import DateInput from '../common/DateInput.vue';
 import CpfCnpjInput from '../common/CpfCnpjInput.vue';
@@ -1428,6 +1430,7 @@ const commercialCityInfo = reactive({
 
 // Abas de Navegação Interna Dinâmicas
 const activeTab = ref('principal');
+const { isAdmin } = useAuth();
 
 const availableTabs = computed(() => {
   const list = [
@@ -1436,7 +1439,7 @@ const availableTabs = computed(() => {
     { id: 'contatos', label: 'Contatos', icon: Mail },
     { id: 'endereco', label: 'Endereços', icon: MapPin },
   ];
-  if (form.is_user) {
+  if (form.is_user && isAdmin.value) {
     list.push({ id: 'usuario', label: 'Usuário', icon: KeyRound });
   }
   return list;
@@ -1554,6 +1557,7 @@ const permissionsGroupedInModal = ref<Record<string, any[]>>({});
 const showPasswordInPersonModal = ref(false);
 
 const loadRolesAndPermissions = async () => {
+  if (!isAdmin.value) return;
   try {
     const [rolesRes, permsRes] = await Promise.all([
       axios.get('/api/v1/roles'),

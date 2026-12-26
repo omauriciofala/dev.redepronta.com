@@ -17,19 +17,7 @@ class TenantSettingsController extends Controller
      */
     protected function checkAdminAccess(?User $user): bool
     {
-        if (!$user) {
-            return false;
-        }
-
-        if (!empty($user->is_super_admin)) {
-            return true;
-        }
-
-        if ($user->role && in_array($user->role->slug, ['admin', 'administrador'])) {
-            return true;
-        }
-
-        return false;
+        return (bool) $user?->isAdmin();
     }
 
     /**

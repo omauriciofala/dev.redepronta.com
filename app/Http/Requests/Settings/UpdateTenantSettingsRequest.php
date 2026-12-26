@@ -8,10 +8,7 @@ class UpdateTenantSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $user = $this->user();
-        if (!$user) return false;
-        if (!empty($user->is_super_admin)) return true;
-        return $user->role && in_array($user->role->slug, ['admin', 'administrador']);
+        return (bool) $this->user()?->isAdmin();
     }
 
     public function rules(): array

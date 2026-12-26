@@ -126,9 +126,14 @@ class SecurityAndMultiTenantTest extends TestCase
     {
         session(['active_account_id' => $this->accountA->id]);
 
-        // Cria um operador comum para tentar excluir o único Super Admin
+        // Administrador que não é Super Admin tenta excluir o único Super Admin
+        $adminRole = Role::firstOrCreate(
+            ['account_id' => $this->accountA->id, 'slug' => 'admin'],
+            ['name' => 'Administrador', 'is_system' => true],
+        );
         $operator = User::create([
             'account_id' => $this->accountA->id,
+            'role_id' => $adminRole->id,
             'name' => 'Operador Auxiliar',
             'email' => 'operador@redepronta.com',
             'password' => bcrypt('secret'),

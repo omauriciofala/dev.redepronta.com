@@ -70,6 +70,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Administrador da conta: Super Admin ou papel de administrador.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->isSuperAdmin() || in_array($this->role?->slug, ['admin', 'administrador'], true);
+    }
+
+    /**
      * Verifica se o usuário possui uma permissão específica.
      */
     public function hasPermission(string $slug): bool
